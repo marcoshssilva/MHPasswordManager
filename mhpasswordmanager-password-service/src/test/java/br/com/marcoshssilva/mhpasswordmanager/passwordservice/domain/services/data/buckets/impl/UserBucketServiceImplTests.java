@@ -67,13 +67,14 @@ class UserBucketServiceImplTests {
                 .id("bucket-1")
                 .ownerName("user1")
                 .encryptedPrivateKeyWithPassword("AQIDBA==")
+                .encryptKeyAlgorithm("AES-128-GCM")
                 .build();
         when(userBucketRepository.findByIdAndOwnerName("bucket-1", "user1")).thenReturn(Optional.of(bucket));
 
         IResultData<BucketPrivateKeyExportModel> result = userBucketService.exportPrivateKey("bucket-1", userAuth);
 
         assertThat(result.isOk()).isTrue();
-        assertThat(result.getData()).isEqualTo(new BucketPrivateKeyExportModel("bucket-1", "AQIDBA==", "AES-256-GCM"));
+        assertThat(result.getData()).isEqualTo(new BucketPrivateKeyExportModel("bucket-1", "AQIDBA==", "AES-128-GCM"));
         verifyNoInteractions(aesCryptService);
     }
 
@@ -232,7 +233,7 @@ class UserBucketServiceImplTests {
         assertThat(result.isOk()).isTrue();
         assertThat(result.getData().getBucketName()).isEqualTo("New Bucket");
         assertThat(result.getData().getBucketDescription()).isEqualTo("Description");
-        verify(userBucketRepository).save(any(UserBucket.class));
+        verify(userBucketRepository).save(argThat(bucket -> "AES-256-GCM".equals(bucket.getEncryptKeyAlgorithm())));
     }
 
     @DisplayName("Should return error on createBucket when owner mismatch")

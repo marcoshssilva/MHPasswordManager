@@ -37,7 +37,6 @@ import java.util.UUID;
 public class UserBucketServiceImpl implements UserBucketService {
     private static final String BUCKET_NOT_FOUND = "Bucket not found";
     private static final String USER_ACCESS_DENIED = "Denied access to User";
-    private static final String BUCKET_PRIVATE_KEY_EXPORT_ALGORITH = "AES-256-GCM";
     private static final String RESULT_DATA_MESSAGE_SUCCESS = "SUCCESS";
     private static final String RESULT_DATA_MESSAGE_UPDATED = "UPDATED";
     private static final String RESULT_DATA_MESSAGE_DELETED = "DELETED";
@@ -84,7 +83,7 @@ public class UserBucketServiceImpl implements UserBucketService {
                                 new BucketPrivateKeyExportModel(
                                         bucket.getId(),
                                         bucket.getEncryptedPrivateKeyWithPassword(),
-                                        BUCKET_PRIVATE_KEY_EXPORT_ALGORITH
+                                        bucket.getEncryptKeyAlgorithm()
                                 ),
                                 RESULT_DATA_MESSAGE_SUCCESS))
                 .orElseGet(

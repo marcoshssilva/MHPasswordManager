@@ -103,7 +103,7 @@ class BucketControllerTests {
     @Test
     void shouldReturnEncryptedPrivateKeyAsJsonWithoutCaching() throws Exception {
         when(userRegistrationService.getUserAuthorizations(mockJwt)).thenReturn(userAuth);
-        BucketPrivateKeyExportModel export = new BucketPrivateKeyExportModel("bucket-1", "AQIDBA==", "AES-256-GCM");
+        BucketPrivateKeyExportModel export = new BucketPrivateKeyExportModel("bucket-1", "AQIDBA==", "AES-128-GCM");
         when(userBucketService.exportPrivateKey("bucket-1", userAuth))
                 .thenReturn(new ResultDataFactoryImpl<BucketPrivateKeyExportModel>().success(export, "SUCCESS"));
 
@@ -114,7 +114,7 @@ class BucketControllerTests {
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(jsonPath("$.bucketUuid").value("bucket-1"))
                 .andExpect(jsonPath("$.base64EncodedPrivateKey").value("AQIDBA=="))
-                .andExpect(jsonPath("$.algoritm").value("AES-256-GCM"));
+                .andExpect(jsonPath("$.algorithm").value("AES-128-GCM"));
     }
 
     @DisplayName("Should return 404 when the encrypted private key is unavailable")
@@ -146,7 +146,7 @@ class BucketControllerTests {
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
                 .andExpect(jsonPath("$.bucketUuid").value("bucket-1"))
                 .andExpect(jsonPath("$.base64EncodedPublicKey").value("AQIDBA=="))
-                .andExpect(jsonPath("$.algoritm").doesNotExist())
+                .andExpect(jsonPath("$.algorithm").doesNotExist())
                 .andExpect(jsonPath("$.base64EncodedPrivateKey").doesNotExist());
     }
 

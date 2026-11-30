@@ -5,5 +5,5 @@ package br.com.marcoshssilva.mhpasswordmanager.passwordservice.web.data.response
 public class EncodedPrivateKeyBucketDataResponseBody {
     private final String bucketUuid;
     private final String base64EncodedPrivateKey;
-    private final String algoritm;
+    private final String algorithm;
 }

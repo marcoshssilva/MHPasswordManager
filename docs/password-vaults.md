@@ -43,7 +43,7 @@ A successful response has content type `application/json` and
 {
   "bucketUuid": "746e40c9-f530-4d4c-be13-4c06c25d17a0",
   "base64EncodedPrivateKey": "<stored encrypted private key in standard Base64>",
-  "algoritm": "AES-256-GCM"
+  "algorithm": "AES-256-GCM"
 }
 ```
 

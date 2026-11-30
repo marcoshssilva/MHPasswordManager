@@ -10,5 +10,5 @@ public final class BucketPrivateKeyExportModel {
     @lombok.ToString.Exclude
     private final String base64EncodedPrivateKey;
 
-    private final String algoritm;
+    private final String algorithm;
 }

@@ -16,9 +16,9 @@ class UserBucketTests {
     @DisplayName("Test equals methods")
     @Test
     void testEquals() {
-        UserBucket userBucket1 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner");
-        UserBucket userBucket2 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner");
-        UserBucket userBucket3 = new UserBucket("id2", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner");
+        UserBucket userBucket1 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner", "AES-256-GCM");
+        UserBucket userBucket2 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner", "AES-256-GCM");
+        UserBucket userBucket3 = new UserBucket("id2", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner", "AES-256-GCM");
 
         assertEquals(userBucket1, userBucket2);
         assertNotEquals(userBucket1, userBucket3);
@@ -27,8 +27,8 @@ class UserBucketTests {
     @DisplayName("Test hashCode methods")
     @Test
     void testHashCode() {
-        UserBucket userBucket1 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner");
-        UserBucket userBucket2 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner");
+        UserBucket userBucket1 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner", "AES-256-GCM");
+        UserBucket userBucket2 = new UserBucket("id1", "name", "description", "publicKey", "privateKey", FIXED_DATE, FIXED_DATE, "owner", "AES-256-GCM");
 
         assertEquals(userBucket1.hashCode(), userBucket2.hashCode());
     }
