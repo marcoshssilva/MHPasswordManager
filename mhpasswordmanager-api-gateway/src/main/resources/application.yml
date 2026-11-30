@@ -98,9 +98,13 @@ management:
       show-details: always
   endpoints:
     jmx:
-      exposure.include: '*'
+      exposure.include:
+        - health
+        - info
     web:
-      exposure.include: '*'
+      exposure.include:
+        - health
+        - info
 eureka:
   client:
     serviceUrl:
