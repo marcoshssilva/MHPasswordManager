@@ -114,7 +114,7 @@ public class BucketController {
         EncodedPrivateKeyBucketDataResponseBody body = EncodedPrivateKeyBucketDataResponseBody.builder()
                 .bucketUuid(export.getBucketUuid())
                 .base64EncodedPrivateKey(export.getBase64EncodedPrivateKey())
-                .algoritm(export.getAlgoritm())
+                .algorithm(export.getAlgorithm())
                 .build();
 
         return ResponseEntity.ok()
