@@ -47,6 +47,10 @@ public class UserBucket implements Serializable {
     @Column(name = "owner_name", nullable = false)
     private String ownerName;
 
+    @lombok.Builder.Default
+    @Column(name = "encrypt_key_algorithm", nullable = false, columnDefinition = "VARCHAR(50) DEFAULT 'AES-256-GCM'")
+    private String encryptKeyAlgorithm = "AES-256-GCM";
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -59,11 +63,12 @@ public class UserBucket implements Serializable {
                 && Objects.equals(encryptedPrivateKeyWithPassword, that.encryptedPrivateKeyWithPassword)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(lastUpdate, that.lastUpdate)
-                && Objects.equals(ownerName, that.ownerName);
+                && Objects.equals(ownerName, that.ownerName)
+                && Objects.equals(encryptKeyAlgorithm, that.encryptKeyAlgorithm);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description, encodedPublicKey, encryptedPrivateKeyWithPassword, createdAt, lastUpdate, ownerName);
+        return Objects.hash(id, name, description, encodedPublicKey, encryptedPrivateKeyWithPassword, createdAt, lastUpdate, ownerName, encryptKeyAlgorithm);
     }
 }
