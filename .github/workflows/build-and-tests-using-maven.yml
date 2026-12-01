@@ -4,13 +4,15 @@ on:
   push:
     branches: [ "main", "develop" ]
   pull_request:
-    branches: [ "main", "develop" ]
+    types: [opened, synchronize]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
 
     - name: Set up JDK 17 Temurin
       uses: actions/setup-java@v4
@@ -26,7 +28,17 @@ jobs:
       run: chmod +x mvnw
 
     - name: Run Tests with Testcontainers
-      run: ./mvnw verify package
+      run: ./mvnw -B install
+
+    - name: Analyze with SonarQube Cloud
+      if: >-
+        (github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         github.actor != 'dependabot[bot]')
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
 
     - name: Run Docker Compose with profile all
       run: |
