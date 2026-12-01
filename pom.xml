@@ -16,6 +16,9 @@
     <name>MHPasswordManager</name>
     <description>Parent aggregator for MHPasswordManager modules</description>
     <properties>
+        <sonar.projectKey>marcoshssilva_MHPasswordManager</sonar.projectKey>
+        <sonar.organization>marcoshssilva</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <java.version>17</java.version>
         <spring-boot.version>2.7.18</spring-boot.version>
         <spring-cloud.version>2021.0.9</spring-cloud.version>
