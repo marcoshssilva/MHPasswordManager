@@ -3,6 +3,18 @@ server:
   servlet:
     context-path: /mypass-manager/emails
 spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    driver-class-name: ${spring.datasource.driver-class-name}
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
   profiles:
     default: configserver,opentelemetry
   application:
