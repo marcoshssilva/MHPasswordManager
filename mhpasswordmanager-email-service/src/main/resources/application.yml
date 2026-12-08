@@ -27,9 +27,6 @@ springdoc:
 config:
   gateway:
     allowed.configserver.code: ${CONFIG_GATEWAY_ALLOWED_CONFIGSERVER_CODE:changeit}
-  mail:
-    queues-key:
-      send-event: ${CONFIG_MAIL_QUEUES_KEY_SEND_EVENT:email.send-event}
 otel:
   sdk:
     disabled: true

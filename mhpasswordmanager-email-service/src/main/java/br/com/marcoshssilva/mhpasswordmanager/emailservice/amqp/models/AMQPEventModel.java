@@ -9,11 +9,10 @@ import java.util.List;
 @lombok.AllArgsConstructor
 @lombok.ToString
 @lombok.EqualsAndHashCode
-public class AMQPEventModel implements Serializable {
+public abstract class AMQPEventModel implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
     private String identifier;
     private List<String> tags;
-    private AMQPDataEventModel data;
 }
