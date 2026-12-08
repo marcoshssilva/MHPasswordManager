@@ -60,9 +60,15 @@ network layer and use TLS where appropriate.
 ## Email event storage
 
 Flyway creates the event tables in `db_emails` at startup. A fresh Docker
-PostgreSQL volume provisions the database and its service role. For an existing
-volume, provision `db_emails` and its owner with a PostgreSQL administrator before
-starting Email Service, then set the datasource credentials for that role.
+PostgreSQL volume provisions the database and its owner, `sa-email-service`.
+For an existing volume, create the missing role and database with a PostgreSQL
+administrator before starting Email Service. The development connection uses
+`jdbc:postgresql://127.0.0.1:5432/db_emails` locally and
+`jdbc:postgresql://postgres-db:5432/db_emails` in Docker. See the
+[PostgreSQL initialization guide](../etc/docker/tool-postgres/README.md) for
+the role and database definitions. The native Config Server supplies the
+password for `docker0`. For the `local` profile, set `SA_EMAIL_SERVICE_PASS`
+in the Email Service environment to match the PostgreSQL role password.
 The `test` profile uses H2 in PostgreSQL compatibility mode and runs the same
 Flyway migration. The RabbitMQ listener registers incoming requests before
 sending. A duplicate identifier is logged against the original event and

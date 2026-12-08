@@ -17,7 +17,7 @@ BEGIN
   END IF;
   IF NOT EXISTS(SELECT * FROM pg_user WHERE usename = 'sa-email-service')
   THEN
-    CREATE ROLE "sa-email-service" WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD 'email-service-local';
+    CREATE ROLE "sa-email-service" WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOREPLICATION CONNECTION LIMIT -1 PASSWORD '$SA_EMAIL_SERVICE_PASS';
   END IF;
 END \$\$;
 EOSQL
@@ -47,8 +47,8 @@ fi
 if psql -lqt | cut -d \| -f 1 | grep -wq db_emails; then
     echo "Database db_emails already exists."
 else
-    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-        -c "CREATE DATABASE db_emails OWNER \"sa-email-service\";"
+    psql -c "CREATE DATABASE db_emails WITH OWNER = 'sa-email-service' ENCODING = 'UTF8' LC_COLLATE = 'en_US.utf8' LC_CTYPE = 'en_US.utf8' TABLESPACE = pg_default CONNECTION LIMIT = -1 IS_TEMPLATE = False;"
+    echo "db_emails OK."
 fi
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "db_users" <<-EOSQL

@@ -30,9 +30,9 @@ management:
 ---
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres-db:5432/db_emails}
-    username: ${SPRING_DATASOURCE_USERNAME:sa-email-service}
-    password: ${SPRING_DATASOURCE_PASSWORD:email-service-local}
+    url: jdbc:postgresql://postgres-db:5432/db_emails
+    username: sa-email-service
+    password: 'P@ssw0rdEm3ilS3rvice'
   config:
     activate:
       on-profile: docker0
