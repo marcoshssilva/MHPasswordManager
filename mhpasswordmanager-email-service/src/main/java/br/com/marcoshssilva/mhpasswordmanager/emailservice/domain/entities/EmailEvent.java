@@ -60,6 +60,10 @@ public class EmailEvent {
         this.status = EmailSendStatus.READY;
     }
 
+    public void markCompleted() {
+        status = EmailSendStatus.COMPLETED;
+    }
+
     public Set<String> getTags() {
         return Set.copyOf(tags);
     }

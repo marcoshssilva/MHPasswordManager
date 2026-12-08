@@ -39,17 +39,25 @@ public class EmailSendEventService {
     }
 
     @Transactional
+    public void markCompleted(Long eventId) {
+        findRequiredEvent(eventId).markCompleted();
+    }
+
+    @Transactional
     public EmailEventLog appendLog(Long eventId, EmailEventLogLevel level, String message) {
         Assert.notNull(level, "Email event log level is required");
         Assert.hasText(message, "Email event log message is required");
 
-        EmailEvent event = repository.findById(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown email event ID: " + eventId));
-        return logRepository.save(new EmailEventLog(event, Instant.now(), level, message));
+        return logRepository.save(new EmailEventLog(findRequiredEvent(eventId), Instant.now(), level, message));
     }
 
     @Transactional(readOnly = true)
     public Optional<EmailEvent> findByIdentifier(String identifier) {
         return repository.findByIdentifier(identifier);
+    }
+
+    private EmailEvent findRequiredEvent(Long eventId) {
+        return repository.findById(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown email event ID: " + eventId));
     }
 }

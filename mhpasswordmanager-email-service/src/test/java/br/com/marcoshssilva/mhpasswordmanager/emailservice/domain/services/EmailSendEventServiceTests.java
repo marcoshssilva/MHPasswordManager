@@ -62,6 +62,18 @@ class EmailSendEventServiceTests {
     }
 
     @Test
+    void marksAnExistingEventAsCompleted() {
+        var payload = AMQPDataSimpleMailEventModel.builder().to("recipient@example.test").build();
+        var event = service.register(new EmailSendRequestedEvent("completed-request", List.of(), payload));
+
+        service.markCompleted(event.getEventId());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(EmailSendStatus.COMPLETED, service.findByIdentifier("completed-request").orElseThrow().getStatus());
+    }
+
+    @Test
     void persistsLogsForAnEventInRegistrationOrder() {
         var payload = AMQPDataSimpleMailEventModel.builder().to("recipient@example.test").build();
         var event = service.register(new EmailSendRequestedEvent("request-with-logs", List.of(), payload));

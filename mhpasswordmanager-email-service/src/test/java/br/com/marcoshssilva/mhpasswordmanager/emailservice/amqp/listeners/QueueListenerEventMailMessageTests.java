@@ -5,6 +5,9 @@ import br.com.marcoshssilva.mhpasswordmanager.emailservice.amqp.models.AMQPDataT
 import br.com.marcoshssilva.mhpasswordmanager.emailservice.amqp.models.email.send.EmailSendCompletedEvent;
 import br.com.marcoshssilva.mhpasswordmanager.emailservice.amqp.models.email.send.EmailSendFailedEvent;
 import br.com.marcoshssilva.mhpasswordmanager.emailservice.amqp.models.email.send.EmailSendRequestedEvent;
+import br.com.marcoshssilva.mhpasswordmanager.emailservice.domain.entities.EmailEvent;
+import br.com.marcoshssilva.mhpasswordmanager.emailservice.domain.entities.EmailEventLogLevel;
+import br.com.marcoshssilva.mhpasswordmanager.emailservice.domain.services.EmailSendEventService;
 import br.com.marcoshssilva.mhpasswordmanager.emailservice.domain.services.mail.MailMessageService;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +15,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import org.mockito.Mock;
@@ -20,11 +25,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import javax.mail.internet.MimeMessage;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,7 +40,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,13 +56,16 @@ class QueueListenerEventMailMessageTests {
     @Mock
     private AmqpTemplate rabbitTemplate;
 
+    @Mock
+    private EmailSendEventService eventService;
+
     private ObjectMapper objectMapper;
     private QueueListenerEventMailMessage listener;
 
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
-        listener = new QueueListenerEventMailMessage(objectMapper, mailMessageService, rabbitTemplate);
+        listener = new QueueListenerEventMailMessage(objectMapper, eventService, mailMessageService, rabbitTemplate);
     }
 
     @DisplayName("Should process and send simple email message from queue event")
@@ -72,11 +86,18 @@ class QueueListenerEventMailMessageTests {
         when(mailMessageService.prepareSimpleMimeMessage("dest@example.com", "Test Simple Subject", "Hello Simple Email", false, false))
                 .thenReturn(mimeMessage);
 
+        EmailEvent registered = mock(EmailEvent.class);
+        when(registered.getEventId()).thenReturn(1L);
+        when(eventService.register(event)).thenReturn(registered);
+
         listener.onReceiveMessage(message);
 
         verify(mailMessageService).prepareSimpleMimeMessage("dest@example.com", "Test Simple Subject", "Hello Simple Email", false, false);
-        verify(mailMessageService).sendEmail(mimeMessage);
-        verify(rabbitTemplate).convertAndSend("email.sender", "email.send.completed",
+        var order = inOrder(mailMessageService, eventService, rabbitTemplate);
+        order.verify(mailMessageService).sendEmail(mimeMessage);
+        order.verify(eventService).markCompleted(1L);
+        order.verify(eventService).appendLog(1L, EmailEventLogLevel.INFO, "Email sent successfully.");
+        order.verify(rabbitTemplate).convertAndSend("email.sender", "email.send.completed",
                 new EmailSendCompletedEvent("event-1", List.of("mail")));
     }
 
@@ -98,12 +119,51 @@ class QueueListenerEventMailMessageTests {
         when(mailMessageService.prepareTemplatedMimeMessage(eq("dest@example.com"), eq("Welcome Registration"), eq("confirm-user-registration"), eq(false), any()))
                 .thenReturn(mimeMessage);
 
+        EmailEvent registered = mock(EmailEvent.class);
+        when(registered.getEventId()).thenReturn(2L);
+        when(eventService.register(event)).thenReturn(registered);
+
         listener.onReceiveMessage(message);
 
         verify(mailMessageService).prepareTemplatedMimeMessage(eq("dest@example.com"), eq("Welcome Registration"), eq("confirm-user-registration"), eq(false), any());
+        var order = inOrder(mailMessageService, eventService, rabbitTemplate);
+        order.verify(mailMessageService).sendEmail(mimeMessage);
+        order.verify(eventService).markCompleted(2L);
+        order.verify(eventService).appendLog(2L, EmailEventLogLevel.INFO, "Email sent successfully.");
+        order.verify(rabbitTemplate).convertAndSend("email.sender", "email.send.completed",
+                new EmailSendCompletedEvent("event-2", List.of("mail")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void shouldPublishCompletionWhenStatusOrLogCannotBeSaved(boolean statusUpdateFails) throws Exception {
+        var data = AMQPDataSimpleMailEventModel.builder()
+                .to("dest@example.com")
+                .subject("Test")
+                .body("Hello")
+                .isHtml(false)
+                .build();
+        var event = new EmailSendRequestedEvent("event-log-error", List.of("mail"), data);
+        var message = new Message(objectMapper.writeValueAsBytes(event), new MessageProperties());
+        var mimeMessage = new JavaMailSenderImpl().createMimeMessage();
+        var registered = mock(EmailEvent.class);
+        when(registered.getEventId()).thenReturn(3L);
+        when(eventService.register(event)).thenReturn(registered);
+        when(mailMessageService.prepareSimpleMimeMessage("dest@example.com", "Test", "Hello", false, false))
+                .thenReturn(mimeMessage);
+        var failure = new DataIntegrityViolationException("Could not save success information");
+        if (statusUpdateFails) {
+            doThrow(failure).when(eventService).markCompleted(3L);
+        } else {
+            when(eventService.appendLog(3L, EmailEventLogLevel.INFO, "Email sent successfully."))
+                    .thenThrow(failure);
+        }
+
+        listener.onReceiveMessage(message);
+
         verify(mailMessageService).sendEmail(mimeMessage);
         verify(rabbitTemplate).convertAndSend("email.sender", "email.send.completed",
-                new EmailSendCompletedEvent("event-2", List.of("mail")));
+                new EmailSendCompletedEvent("event-log-error", List.of("mail")));
     }
 
     @DisplayName("Should publish failure when the request has no mail data")
@@ -154,6 +214,44 @@ class QueueListenerEventMailMessageTests {
 
         verify(rabbitTemplate).convertAndSend("email.sender", "email.send.failed",
                 new EmailSendFailedEvent("event-4", List.of("mail"), "SMTP Server Down", "RuntimeException"));
+    }
+
+    @Test
+    void rejectsAnIdentifierThatAlreadyExists() throws Exception {
+        EmailEvent existing = mock(EmailEvent.class);
+        when(existing.getEventId()).thenReturn(42L);
+        when(eventService.findByIdentifier("duplicate")).thenReturn(Optional.of(existing));
+
+        receiveDuplicateRequest();
+
+        verify(eventService, never()).register(any());
+        verifyDuplicateRejection();
+    }
+
+    @Test
+    void rejectsAnIdentifierRegisteredByAConcurrentDelivery() throws Exception {
+        EmailEvent existing = mock(EmailEvent.class);
+        when(existing.getEventId()).thenReturn(42L);
+        when(eventService.findByIdentifier("duplicate")).thenReturn(Optional.empty(), Optional.of(existing));
+        when(eventService.register(any())).thenThrow(new DataIntegrityViolationException("identifier already registered"));
+
+        receiveDuplicateRequest();
+
+        verifyDuplicateRejection();
+    }
+
+    private void receiveDuplicateRequest() throws Exception {
+        var data = AMQPDataSimpleMailEventModel.builder().to("dest@example.com").build();
+        var request = new EmailSendRequestedEvent("duplicate", List.of("mail"), data);
+        listener.onReceiveMessage(new Message(objectMapper.writeValueAsBytes(request), new MessageProperties()));
+    }
+
+    private void verifyDuplicateRejection() {
+        String reason = "Email send request rejected: identifier is already associated with another event.";
+        verify(eventService).appendLog(42L, EmailEventLogLevel.WARN, reason);
+        verify(rabbitTemplate).convertAndSend("email.sender", "email.send.failed",
+                new EmailSendFailedEvent("duplicate", List.of("mail"), reason, "EmailIdentifierConflictException"));
+        verifyNoInteractions(mailMessageService);
     }
 
     @Test
