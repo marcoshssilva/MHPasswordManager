@@ -1,5 +1,6 @@
 package br.com.marcoshssilva.mhpasswordmanager.oauth2server.domain.service.impl;
 
+import br.com.marcoshssilva.mhpasswordmanager.oauth2server.configuration.RabbitConfig;
 import br.com.marcoshssilva.mhpasswordmanager.oauth2server.domain.exceptions.FailSendEmailException;
 import br.com.marcoshssilva.mhpasswordmanager.oauth2server.domain.models.AMQPDataTemplatedMailEventModel;
 import br.com.marcoshssilva.mhpasswordmanager.oauth2server.domain.models.AMQPMailEventModel;
@@ -10,20 +11,17 @@ import br.com.marcoshssilva.mhpasswordmanager.oauth2server.domain.service.SendEm
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
 import java.util.HashMap;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class SendEmailServiceImpl implements SendEmailService {
     private final RabbitTemplate rabbitTemplate;
-
-    @Value("${config.mail.queues-key.send-event:email.send-event}")
-    private String sendEventMailByMessagingQueueName;
 
     @Override
     public void sendEmailRecoveryPassword(RegisteredUserKeyVerificationMailMessage message) throws FailSendEmailException {
@@ -62,7 +60,10 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     public void sendMailByMessaging(AMQPMailEventModel messageData) throws FailSendEmailException {
         try {
-            rabbitTemplate.convertAndSend(sendEventMailByMessagingQueueName, messageData);
+            if (messageData.getIdentifier() == null) {
+                messageData.setIdentifier(UUID.randomUUID().toString());
+            }
+            rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.SEND_REQUESTED, messageData);
         } catch (Exception e) {
             throw new FailSendEmailException(e.getMessage(), e);
         }

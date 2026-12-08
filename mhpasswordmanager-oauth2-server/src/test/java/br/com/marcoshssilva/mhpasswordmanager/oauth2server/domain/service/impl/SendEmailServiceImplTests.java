@@ -14,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,7 +36,6 @@ class SendEmailServiceImplTests {
     @BeforeEach
     void setUp() {
         sendEmailService = new SendEmailServiceImpl(rabbitTemplate);
-        ReflectionTestUtils.setField(sendEmailService, "sendEventMailByMessagingQueueName", "email.send-event");
     }
 
     @DisplayName("Should send email recovery password successfully")
@@ -49,12 +47,12 @@ class SendEmailServiceImplTests {
                 .code("12345678901")
                 .build();
 
-        doNothing().when(rabbitTemplate).convertAndSend(eq("email.send-event"), any(AMQPMailEventModel.class));
+        doNothing().when(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), any(AMQPMailEventModel.class));
 
         assertDoesNotThrow(() -> sendEmailService.sendEmailRecoveryPassword(message));
 
         ArgumentCaptor<AMQPMailEventModel> captor = ArgumentCaptor.forClass(AMQPMailEventModel.class);
-        verify(rabbitTemplate).convertAndSend(eq("email.send-event"), captor.capture());
+        verify(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), captor.capture());
 
         AMQPMailEventModel captured = captor.getValue();
         assertNotNull(captured.getData());
@@ -75,12 +73,12 @@ class SendEmailServiceImplTests {
                 .link("http://localhost:12010/verify/uuid-123")
                 .build();
 
-        doNothing().when(rabbitTemplate).convertAndSend(eq("email.send-event"), any(AMQPMailEventModel.class));
+        doNothing().when(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), any(AMQPMailEventModel.class));
 
         assertDoesNotThrow(() -> sendEmailService.sendEmailVerifyAccount(message));
 
         ArgumentCaptor<AMQPMailEventModel> captor = ArgumentCaptor.forClass(AMQPMailEventModel.class);
-        verify(rabbitTemplate).convertAndSend(eq("email.send-event"), captor.capture());
+        verify(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), captor.capture());
 
         AMQPMailEventModel captured = captor.getValue();
         assertNotNull(captured.getData());
@@ -103,7 +101,7 @@ class SendEmailServiceImplTests {
                 .build();
 
         doThrow(new AmqpException("Broker unavailable"))
-                .when(rabbitTemplate).convertAndSend(eq("email.send-event"), any(AMQPMailEventModel.class));
+                .when(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), any(AMQPMailEventModel.class));
 
         assertThrows(FailSendEmailException.class, () -> sendEmailService.sendEmailRecoveryPassword(message));
     }
