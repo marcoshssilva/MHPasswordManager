@@ -14,13 +14,20 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.Serializable;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class SendEmailServiceImpl implements SendEmailService {
+    private static final DateTimeFormatter IDENTIFIER_TIMESTAMP =
+            DateTimeFormatter.ofPattern("uuuuMMddHHmmssSSSSSS", Locale.ROOT).withZone(ZoneOffset.UTC);
+
     private final RabbitTemplate rabbitTemplate;
 
     @Override
@@ -61,7 +68,9 @@ public class SendEmailServiceImpl implements SendEmailService {
     public void sendMailByMessaging(AMQPMailEventModel messageData) throws FailSendEmailException {
         try {
             if (messageData.getIdentifier() == null) {
-                messageData.setIdentifier(UUID.randomUUID().toString());
+                String timestamp = IDENTIFIER_TIMESTAMP.format(Instant.now());
+                String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+                messageData.setIdentifier("oauth2-server-" + timestamp + "-" + suffix);
             }
             rabbitTemplate.convertAndSend(RabbitConfig.EXCHANGE, RabbitConfig.SEND_REQUESTED, messageData);
         } catch (Exception e) {

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -55,6 +56,7 @@ class SendEmailServiceImplTests {
         verify(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), captor.capture());
 
         AMQPMailEventModel captured = captor.getValue();
+        assertTrue(captured.getIdentifier().matches("oauth2-server-[0-9]{20}-[a-f0-9]{12}"));
         assertNotNull(captured.getData());
         AMQPDataTemplatedMailEventModel data = (AMQPDataTemplatedMailEventModel) captured.getData();
         assertEquals("john@example.com", data.getTo());
@@ -81,6 +83,7 @@ class SendEmailServiceImplTests {
         verify(rabbitTemplate).convertAndSend(eq("email.sender"), eq("email.send.requested"), captor.capture());
 
         AMQPMailEventModel captured = captor.getValue();
+        assertTrue(captured.getIdentifier().matches("oauth2-server-[0-9]{20}-[a-f0-9]{12}"));
         assertNotNull(captured.getData());
         AMQPDataTemplatedMailEventModel data = (AMQPDataTemplatedMailEventModel) captured.getData();
         assertEquals("alice@example.com", data.getTo());
@@ -89,6 +92,21 @@ class SendEmailServiceImplTests {
         assertEquals("Alice", data.getParams().get("name"));
         assertEquals("alice@example.com", data.getParams().get("mail"));
         assertEquals("http://localhost:12010/verify/uuid-123", data.getParams().get("link"));
+    }
+
+    @Test
+    void shouldReuseGeneratedIdentifierOnRetry() throws FailSendEmailException {
+        AMQPMailEventModel event = AMQPMailEventModel.builder().build();
+        doThrow(new AmqpException("Broker unavailable")).doNothing()
+                .when(rabbitTemplate).convertAndSend("email.sender", "email.send.requested", event);
+
+        assertThrows(FailSendEmailException.class, () -> sendEmailService.sendMailByMessaging(event));
+        String identifier = event.getIdentifier();
+        assertNotNull(identifier);
+
+        sendEmailService.sendMailByMessaging(event);
+
+        assertEquals(identifier, event.getIdentifier());
     }
 
     @DisplayName("Should throw FailSendEmailException when rabbitTemplate throws exception")
