@@ -26,6 +26,7 @@ and credentials for the target environment.
 | `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE` | Eureka URL; default `http://localhost:8761/eureka`. |
 | `SPRING_CONFIG_IMPORT` | Direct Config Server import, e.g. `configserver:http://config:8888`. Disable Config Server discovery when using a direct URL. |
 | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | OAuth2 issuer URI, reachable by this service and consistent with issued tokens. |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | PostgreSQL connection for the email event store. The local default database is `db_emails`. |
 | `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_VIRTUAL_HOST`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD` | RabbitMQ connection for email events. |
 | `APPLICATION_EMAIL_TYPE` | `mail` for SMTP, `fake-mail` for logging without delivery. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP connection when using `mail`; configure TLS and authentication as required by the provider. |
@@ -55,6 +56,15 @@ rely on local SMTP, recipient or development credentials in production.
 Protect credentials and message contents. Actuator paths are permitted by
 application security; restrict management and direct service access at the
 network layer and use TLS where appropriate.
+
+## Email event storage
+
+Flyway creates the event tables in `db_emails` at startup. A fresh Docker
+PostgreSQL volume provisions the database and its service role. For an existing
+volume, provision `db_emails` and its owner with a PostgreSQL administrator before
+starting Email Service, then set the datasource credentials for that role.
+The `test` profile uses H2 in PostgreSQL compatibility mode and runs the same
+Flyway migration. The RabbitMQ listener does not call the event store yet.
 
 ## Springdoc, Swagger UI and authentication
 
