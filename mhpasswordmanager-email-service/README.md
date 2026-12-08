@@ -27,7 +27,6 @@ and credentials for the target environment.
 | `SPRING_CONFIG_IMPORT` | Direct Config Server import, e.g. `configserver:http://config:8888`. Disable Config Server discovery when using a direct URL. |
 | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | OAuth2 issuer URI, reachable by this service and consistent with issued tokens. |
 | `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_VIRTUAL_HOST`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD` | RabbitMQ connection for email events. |
-| `CONFIG_MAIL_QUEUES_KEY_SEND_EVENT` | Email event queue; default `email.send-event`. Producers must use compatible configuration. |
 | `APPLICATION_EMAIL_TYPE` | `mail` for SMTP, `fake-mail` for logging without delivery. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP connection when using `mail`; configure TLS and authentication as required by the provider. |
 | `APPLICATION_EMAIL_DEFAULT_SENDER` | Sender used by SMTP mode. |
@@ -38,7 +37,7 @@ The equivalent JVM properties are `server.port`, `spring.profiles.active`,
 `spring.cloud.config.discovery.enabled`,
 `spring.security.oauth2.resourceserver.jwt.issuer-uri`, `spring.rabbitmq.host`,
 `spring.rabbitmq.port`, `spring.rabbitmq.virtual-host`, `spring.rabbitmq.username`,
-`spring.rabbitmq.password`, `config.mail.queues-key.send-event`,
+`spring.rabbitmq.password`,
 `application.email.type`, `spring.mail.host`, `spring.mail.port`,
 `spring.mail.username`, `spring.mail.password`, `application.email.default-sender`,
 `application.email.enable-redirect-mail` and `application.email.address-redirect-mail`.
