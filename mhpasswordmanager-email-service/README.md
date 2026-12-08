@@ -64,7 +64,9 @@ PostgreSQL volume provisions the database and its service role. For an existing
 volume, provision `db_emails` and its owner with a PostgreSQL administrator before
 starting Email Service, then set the datasource credentials for that role.
 The `test` profile uses H2 in PostgreSQL compatibility mode and runs the same
-Flyway migration. The RabbitMQ listener does not call the event store yet.
+Flyway migration. The RabbitMQ listener registers incoming requests before
+sending. A duplicate identifier is logged against the original event and
+published as a failed result.
 
 ## Springdoc, Swagger UI and authentication
 
