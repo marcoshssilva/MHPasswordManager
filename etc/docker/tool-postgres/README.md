@@ -1,35 +1,31 @@
-# MHPasswordManager-Postgres
-this is an open-source project by me ([@marcoshssilva](https://github.com/marcoshssilva))
+# PostgreSQL for MHPasswordManager
 
-Sample image based on [Postgres](https://hub.docker.com/_/postgres)
+The Compose service `postgres-db` uses the project's [PostgreSQL 14.5 Alpine image](Dockerfile). It publishes PostgreSQL on port `5432` and stores data in the `data-postgres-db` volume. Applications running on the host connect to `127.0.0.1:5432`. Applications on the Compose network connect to `postgres-db:5432`.
 
----
-## Databases and Users
+## Development databases
 
-| Database     | Owner                   | Owner Password      |
-|--------------|-------------------------|---------------------|
-| db_auth      | sa-authorization-server | P@sswordAuthS3rv3r  |
-| db_passwords | sa-password-service     | P@ssw0rdP@ssw0rds   |
-| db_users     | sa-user-service         | P@ssw0rdUs3rS3rvic3 |
+| Database | Owner | Initialization variable | Default development password |
+| --- | --- | --- | --- |
+| `db_auth` | `sa-authorization-server` | `SA_AUTHORIZATION_SERVER_PASS` | `P@sswordAuthS3rv3r` |
+| `db_passwords` | `sa-password-service` | `SA_PASSWORD_SERVICE_PASS` | `P@ssw0rdP@ssw0rds` |
+| `db_users` | `sa-user-service` | `SA_USER_SERVICE_PASS` | `P@ssw0rdUs3rS3rvic3` |
+| `db_emails` | `sa-email-service` | `SA_EMAIL_SERVICE_PASS` | `P@ssw0rdEm3ilS3rvice` |
 
-## Initialize Databases
+The Compose database service reads these variables from [POSTGRES-DB.env](../../env/POSTGRES-DB.env). With the native Config Server backend, the `docker0` configuration supplies the Email Service datasource password. For a local IDE run with the `local` profile, set `SA_EMAIL_SERVICE_PASS` in the run configuration.
 
-If you want to use your own Database, run following script to 
-initialize database.
+## Initialize a new Docker volume
 
+Run this from the repository root:
+
+```sh
+docker compose --profile tools up -d --build postgres-db
+docker compose ps postgres-db
 ```
--- create users
-CREATE ROLE "sa-authorization-server" WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOREPLICATION CONNECTION LIMIT -1 PASSWORD 'P@sswordAuthS3rv3r';
-CREATE ROLE "sa-password-service" WITH LOGIN NOSUPERUSER INHERIT NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD 'P@ssw0rdP@ssw0rds';
-CREATE ROLE "sa-user-service" WITH LOGIN NOSUPERUSER INHERIT NOCREATEDB NOCREATEROLE NOREPLICATION CONNECTION LIMIT -1 PASSWORD 'P@ssw0rdUs3rS3rvic3';
 
--- create databases
-CREATE DATABASE db_users WITH OWNER = 'sa-user-service' ENCODING = 'UTF8' LC_COLLATE = 'en_US.utf8' LC_CTYPE = 'en_US.utf8' TABLESPACE = pg_default CONNECTION LIMIT = -1 IS_TEMPLATE = False;
-CREATE DATABASE db_passwords WITH OWNER = 'sa-password-service' ENCODING = 'UTF8' LC_COLLATE = 'en_US.utf8' LC_CTYPE = 'en_US.utf8' TABLESPACE = pg_default CONNECTION LIMIT = -1 IS_TEMPLATE = False;
-CREATE DATABASE db_auth WITH OWNER = 'sa-authorization-server' ENCODING = 'UTF8' LC_COLLATE = 'en_US.utf8' LC_CTYPE = 'en_US.utf8' TABLESPACE = pg_default CONNECTION LIMIT = -1 IS_TEMPLATE = False;
+On first initialization, PostgreSQL runs [init-users-db.sh](init-users-db.sh). The script creates the roles and their databases and grants the OAuth2 Server role access to `db_users`. Email Service runs Flyway on startup to create its event, tag, and log tables in `db_emails`.
 
--- enable sa-authorization-server to use db_users, use inside db_users context
-GRANT CONNECT ON DATABASE db_users TO "sa-authorization-server";
-GRANT USAGE ON SCHEMA public TO "sa-authorization-server";
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "sa-authorization-server";
-```
+## Initialize a standalone PostgreSQL instance
+
+Use [init.sql](init.sql) with `psql` against a fresh instance. The script uses the development passwords listed above and expects the three other development roles and all four databases to be absent. Apply the schema and table grants for `sa-authorization-server` while connected to `db_users`.
+
+See the [Email Service README](../../../mhpasswordmanager-email-service/README.md#email-event-storage) for its datasource configuration.

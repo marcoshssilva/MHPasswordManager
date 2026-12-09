@@ -69,6 +69,7 @@ flowchart LR
     Auth -.->|HTTP sessions when configured| Redis[("Redis")]
     Users --> Postgres
     Passwords --> Postgres
+    Emails --> Postgres
     Files --> Mongo[("MongoDB / GridFS")]
     Files --> S3[("MinIO / S3")]
     Users --> S3
@@ -181,7 +182,9 @@ GridFS copy if the S3 read fails. The staged original is not yet encrypted.
 The Email Service handles email delivery through its own flow. It consumes
 RabbitMQ messages containing plain-text or HTML content, or a template and
 its parameters, and sends the resulting email using the configured delivery
-mode.
+mode. It stores requests and processing logs in the PostgreSQL database
+`db_emails`, owned by `sa-email-service`. See the database initialization
+steps in the [PostgreSQL setup guide](etc/docker/tool-postgres/README.md).
 
 **Main flows:**
 

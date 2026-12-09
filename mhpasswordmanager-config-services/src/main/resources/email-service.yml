@@ -29,6 +29,10 @@ management:
           - 'mail'
 ---
 spring:
+  datasource:
+    url: jdbc:postgresql://postgres-db:5432/db_emails
+    username: sa-email-service
+    password: 'P@ssw0rdEm3ilS3rvice'
   config:
     activate:
       on-profile: docker0

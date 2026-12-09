@@ -26,8 +26,8 @@ and credentials for the target environment.
 | `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE` | Eureka URL; default `http://localhost:8761/eureka`. |
 | `SPRING_CONFIG_IMPORT` | Direct Config Server import, e.g. `configserver:http://config:8888`. Disable Config Server discovery when using a direct URL. |
 | `SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI` | OAuth2 issuer URI, reachable by this service and consistent with issued tokens. |
+| `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | PostgreSQL connection for the email event store. The local default database is `db_emails`. |
 | `SPRING_RABBITMQ_HOST`, `SPRING_RABBITMQ_PORT`, `SPRING_RABBITMQ_VIRTUAL_HOST`, `SPRING_RABBITMQ_USERNAME`, `SPRING_RABBITMQ_PASSWORD` | RabbitMQ connection for email events. |
-| `CONFIG_MAIL_QUEUES_KEY_SEND_EVENT` | Email event queue; default `email.send-event`. Producers must use compatible configuration. |
 | `APPLICATION_EMAIL_TYPE` | `mail` for SMTP, `fake-mail` for logging without delivery. |
 | `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` | SMTP connection when using `mail`; configure TLS and authentication as required by the provider. |
 | `APPLICATION_EMAIL_DEFAULT_SENDER` | Sender used by SMTP mode. |
@@ -38,7 +38,7 @@ The equivalent JVM properties are `server.port`, `spring.profiles.active`,
 `spring.cloud.config.discovery.enabled`,
 `spring.security.oauth2.resourceserver.jwt.issuer-uri`, `spring.rabbitmq.host`,
 `spring.rabbitmq.port`, `spring.rabbitmq.virtual-host`, `spring.rabbitmq.username`,
-`spring.rabbitmq.password`, `config.mail.queues-key.send-event`,
+`spring.rabbitmq.password`,
 `application.email.type`, `spring.mail.host`, `spring.mail.port`,
 `spring.mail.username`, `spring.mail.password`, `application.email.default-sender`,
 `application.email.enable-redirect-mail` and `application.email.address-redirect-mail`.
@@ -56,6 +56,23 @@ rely on local SMTP, recipient or development credentials in production.
 Protect credentials and message contents. Actuator paths are permitted by
 application security; restrict management and direct service access at the
 network layer and use TLS where appropriate.
+
+## Email event storage
+
+Flyway creates the event tables in `db_emails` at startup. A fresh Docker
+PostgreSQL volume provisions the database and its owner, `sa-email-service`.
+For an existing volume, create the missing role and database with a PostgreSQL
+administrator before starting Email Service. The development connection uses
+`jdbc:postgresql://127.0.0.1:5432/db_emails` locally and
+`jdbc:postgresql://postgres-db:5432/db_emails` in Docker. See the
+[PostgreSQL initialization guide](../etc/docker/tool-postgres/README.md) for
+the role and database definitions. The native Config Server supplies the
+password for `docker0`. For the `local` profile, set `SA_EMAIL_SERVICE_PASS`
+in the Email Service environment to match the PostgreSQL role password.
+The `test` profile uses H2 in PostgreSQL compatibility mode and runs the same
+Flyway migration. The RabbitMQ listener registers incoming requests before
+sending. A duplicate identifier is logged against the original event and
+published as a failed result.
 
 ## Springdoc, Swagger UI and authentication
 

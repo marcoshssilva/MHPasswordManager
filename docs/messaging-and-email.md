@@ -5,27 +5,26 @@
 OAuth2 Server publishes email events for account verification and password
 recovery. The events contain template names and parameters, such as the
 verification link or recovery code. Email Service consumes events from the
-queue configured by `config.mail.queues-key.send-event` (default
-`email.send-event`), renders the message and sends it using the configured
-delivery mode.
+durable queue `email.send.requested` and renders and sends each message using
+the configured delivery mode. Both services declare the `email.sender` topic
+exchange, and the Docker RabbitMQ tool imports the same definitions at startup.
 
-```mermaid
-sequenceDiagram
-    participant A as OAuth2 Server
-    participant R as RabbitMQ
-    participant M as Email Service
-    participant SMTP as SMTP
+| Routing key and queue | Producer | Purpose |
+|---|---|---|
+| `email.send.requested` | OAuth2 Server | Request an email send. |
+| `email.send.completed` | Email Service | Report that the delivery service returned successfully. |
+| `email.send.failed` | Email Service | Report a parsing, rendering, or sending error. |
 
-    A->>R: Publish template/simple email event
-    R->>M: Deliver event
-    M->>M: Parse event and render message
-    M->>SMTP: Send email (mail mode)
-```
+Results carry the original `identifier` and `tags` when available, with a
+fixed `version` of `1`. Failed results include the exception message in
+`errorMessage` and the exception type in `error`. Null fields are omitted.
+In `fake-mail` mode a completed result means that
+the service logged the message. The result queues have no application
+consumers yet.
 
-The consumer accepts simple email events and template-based events. In
-`mail` mode, it sends through SMTP; in `fake-mail` mode, it logs instead of
-delivering. Processing errors are rejected without requeue by the current
-listener implementation.
+Before upgrading an existing broker, let the previous consumers drain
+`email.send-event` and coordinate the publisher and consumer rollout. RabbitMQ
+does not move existing messages when the new topology is declared.
 
 ## File encryption events
 

@@ -218,6 +218,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      postgres-db:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       mailserver:

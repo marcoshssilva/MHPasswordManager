@@ -1,4 +1,8 @@
 spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/db_emails
+    username: sa-email-service
+    password: P@ssw0rdEm3ilS3rvice
   security:
     oauth2:
       resource-server:
