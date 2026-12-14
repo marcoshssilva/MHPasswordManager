@@ -2,15 +2,15 @@
 
 App project to store and encrypt all passwords with key pair and full validation
 
-# SonarQube
+# SonarCloud
 
-[![Quality gate](https://app-qsonar.marcosilva.dev/api/project_badges/quality_gate?project=marcoshssilva-password-manager&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=alert_status)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
 
-[![Coverage](https://app-qsonar.marcosilva.dev/api/project_badges/measure?project=marcoshssilva-password-manager&metric=coverage&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
-[![Duplicated Lines (%)](https://app-qsonar.marcosilva.dev/api/project_badges/measure?project=marcoshssilva-password-manager&metric=duplicated_lines_density&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
-[![Security Hotspots](https://app-qsonar.marcosilva.dev/api/project_badges/measure?project=marcoshssilva-password-manager&metric=security_hotspots&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
-[![Bugs](https://app-qsonar.marcosilva.dev/api/project_badges/measure?project=marcoshssilva-password-manager&metric=bugs&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
-[![Code Smells](https://app-qsonar.marcosilva.dev/api/project_badges/measure?project=marcoshssilva-password-manager&metric=code_smells&token=sqb_4214a107aff3dd2f4a612a40f70f7a4c3c4b9a36)](https://app-qsonar.marcosilva.dev/dashboard?id=marcoshssilva-password-manager)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=coverage)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=security_rating)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=bugs)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=marcoshssilva_MHPasswordManager&metric=code_smells)](https://sonarcloud.io/summary/overall?id=marcoshssilva_MHPasswordManager)
 
 ## Repositories Project
 - (source) [marcoshssilva/MHPasswordManager](https://github.com/marcoshssilva/MHPasswordManager)
